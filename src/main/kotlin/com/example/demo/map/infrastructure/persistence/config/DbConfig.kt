@@ -1,4 +1,4 @@
-package com.example.demo.map.infrastructure.persistence
+package com.example.demo.map.infrastructure.persistence.config
 
 import org.jooq.DSLContext
 import org.springframework.boot.ApplicationRunner
