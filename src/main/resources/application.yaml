@@ -6,3 +6,7 @@ spring:
     driver-class-name: org.duckdb.DuckDBDriver
   jooq:
     sql-dialect: POSTGRES
+
+geonames:
+  data-dir: data
+  full-reset: false
