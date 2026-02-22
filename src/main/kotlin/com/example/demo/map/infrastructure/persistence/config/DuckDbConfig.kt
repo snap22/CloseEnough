@@ -1,15 +1,23 @@
 package com.example.demo.map.infrastructure.persistence.config
 
+import com.example.demo.common.logger
 import org.jooq.DSLContext
 import org.springframework.boot.ApplicationRunner
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
 @Configuration
-class DbConfig {
+class DuckDbConfig {
+    companion object {
+        private val LOG by logger()
+    }
+
     @Bean
-    fun initGeonames(dsl: DSLContext) =
-        ApplicationRunner {
+    fun initGeonames(dsl: DSLContext): ApplicationRunner {
+        LOG.info("Initializing geonames database...")
+        val startTime = System.currentTimeMillis()
+
+        return ApplicationRunner {
             dsl.execute(
                 """
                 CREATE TABLE IF NOT EXISTS geoname AS
@@ -41,5 +49,13 @@ class DbConfig {
                 ) c ON g.country_code = c.iso;
                 """.trimIndent(),
             )
+            LOG.info("Creating indexes...")
+            dsl.execute("CREATE INDEX IF NOT EXISTS idx_geoname_name_norm ON geoname(name_norm);")
+            dsl.execute("CREATE INDEX IF NOT EXISTS idx_geoname_continentcode ON geoname(continentcode);")
+
+            val count = dsl.fetchOne("SELECT COUNT(*) FROM geoname")?.get(0, Long::class.java) ?: 0
+            val duration = System.currentTimeMillis() - startTime
+            LOG.info("Database initialized with {} geonames in {}ms", count, duration)
         }
+    }
 }

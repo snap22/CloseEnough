@@ -1,5 +1,6 @@
 package com.example.demo.map.infrastructure.persistence.repositories
 
+import com.example.demo.common.logger
 import com.example.demo.map.domain.City
 import com.example.demo.map.domain.CityFilter
 import com.example.demo.map.domain.CityId
@@ -18,13 +19,13 @@ class CityRepositoryDuckDB(
     private val dsl: DSLContext,
 ) : CityRepository {
     companion object {
+        private val LOG by logger()
         private val GEONAME = DSL.table("geoname")
         private val GEONAMEID = DSL.field("geonameid", SQLDataType.BIGINT)
         private val NAME = DSL.field("name", SQLDataType.VARCHAR)
         private val NAME_NORM = DSL.field("name_norm", SQLDataType.VARCHAR)
         private val LATITUDE = DSL.field("latitude", SQLDataType.DOUBLE)
         private val LONGITUDE = DSL.field("longitude", SQLDataType.DOUBLE)
-        private val COUNTRYCODE = DSL.field("countrycode", SQLDataType.VARCHAR)
         private val COUNTRYNAME = DSL.field("countryname", SQLDataType.VARCHAR)
         private val CONTINENTCODE = DSL.field("continentcode", SQLDataType.VARCHAR)
         private val POPULATION = DSL.field("population", SQLDataType.BIGINT)
