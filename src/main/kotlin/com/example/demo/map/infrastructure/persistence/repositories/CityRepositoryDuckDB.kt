@@ -29,10 +29,12 @@ class CityRepositoryDuckDB(
         private val COUNTRYNAME = DSL.field("countryname", SQLDataType.VARCHAR)
         private val CONTINENTCODE = DSL.field("continentcode", SQLDataType.VARCHAR)
         private val POPULATION = DSL.field("population", SQLDataType.BIGINT)
+
+        private val REGEX_PATTERN = "[^a-z0-9]+"
     }
 
     override fun findCitiesByFilter(filter: CityFilter): Page<City> {
-        val normalizedSearch = filter.name?.lowercase()?.replace(Regex("[^a-z0-9]+"), "")
+        val normalizedSearch = filter.name?.lowercase()?.replace(Regex(REGEX_PATTERN), "")
         val hasNameFilter = !normalizedSearch.isNullOrBlank()
 
         val conditions = buildConditions(filter, normalizedSearch, hasNameFilter)
@@ -72,12 +74,12 @@ class CityRepositoryDuckDB(
         }
 
         if (!filter.startsWith.isNullOrBlank()) {
-            val normalized = filter.startsWith.lowercase().replace(Regex("[^a-z0-9]+"), "")
+            val normalized = filter.startsWith.lowercase().replace(Regex(REGEX_PATTERN), "")
             condition = condition.and(NAME_NORM.startsWith(DSL.inline(normalized)))
         }
 
         if (!filter.endsWith.isNullOrBlank()) {
-            val normalized = filter.endsWith.lowercase().replace(Regex("[^a-z0-9]+"), "")
+            val normalized = filter.endsWith.lowercase().replace(Regex(REGEX_PATTERN), "")
             condition = condition.and(NAME_NORM.endsWith(DSL.inline(normalized)))
         }
 
