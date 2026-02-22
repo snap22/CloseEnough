@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class CloseenoughApplication
 
 fun main(args: Array<String>) {
-	runApplication<CloseenoughApplication>(*args)
+    runApplication<CloseenoughApplication>(*args)
 }

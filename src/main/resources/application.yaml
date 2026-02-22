@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: closeenough
+  datasource:
+    url: jdbc:duckdb:./app.duckdb
+    driver-class-name: org.duckdb.DuckDBDriver
+  jooq:
+    sql-dialect: POSTGRES
