@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>City Search</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
         <header>
             <h1>City Search</h1>
-            <p class="subtitle">Find cities around the world</p>
         </header>
 
         <div class="search-section">
@@ -23,9 +23,6 @@
                     <label for="maxDistance">Max Distance</label>
                     <input type="number" id="maxDistance" value="3" min="0" max="10">
                 </div>
-            </div>
-
-            <div class="search-row">
                 <div class="input-group">
                     <label for="startsWith">Starts With</label>
                     <input type="text" id="startsWith" placeholder="e.g. par">
@@ -34,6 +31,9 @@
                     <label for="endsWith">Ends With</label>
                     <input type="text" id="endsWith" placeholder="e.g. burg">
                 </div>
+            </div>
+
+            <div class="search-row">
                 <div class="input-group">
                     <label for="continents">Continents</label>
                     <select id="continents" multiple>
@@ -46,11 +46,8 @@
                         <option value="SA">South America</option>
                     </select>
                 </div>
-            </div>
-
-            <div class="search-row">
                 <div class="input-group small">
-                    <label for="pageSize">Results per page</label>
+                    <label for="pageSize">Per page</label>
                     <select id="pageSize">
                         <option value="10">10</option>
                         <option value="20" selected>20</option>
@@ -62,35 +59,38 @@
             </div>
         </div>
 
-        <div class="results-section">
-            <div class="results-header">
-                <span id="resultsInfo"></span>
-                <div class="pagination" id="pagination"></div>
+        <div class="main-content">
+            <div class="map-container">
+                <div id="map"></div>
             </div>
 
-            <div class="results-table-container">
-                <table class="results-table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Country</th>
-                            <th>Continent</th>
-                            <th>Latitude</th>
-                            <th>Longitude</th>
-                            <th>Distance</th>
-                        </tr>
-                    </thead>
-                    <tbody id="resultsBody">
-                    </tbody>
-                </table>
-            </div>
+            <div class="results-panel">
+                <div class="results-header">
+                    <span id="resultsInfo"></span>
+                </div>
 
-            <div class="results-footer">
-                <div class="pagination" id="paginationBottom"></div>
+                <div class="results-table-container">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Country</th>
+                                <th>Continent</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="results-footer">
+                    <div class="pagination" id="pagination"></div>
+                </div>
             </div>
         </div>
     </div>
 
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

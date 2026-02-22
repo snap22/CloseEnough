@@ -1,6 +1,52 @@
 const GRAPHQL_ENDPOINT = '/graphql';
 
 let currentPage = 0;
+let map = null;
+let markersLayer = null;
+
+function initMap() {
+    map = L.map('map').setView([50, 10], 4);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    markersLayer = L.layerGroup().addTo(map);
+}
+
+function clearMarkers() {
+    if (markersLayer) {
+        markersLayer.clearLayers();
+    }
+}
+
+function addMarkers(cities) {
+    clearMarkers();
+
+    if (cities.length === 0) return;
+
+    const bounds = [];
+
+    cities.forEach(city => {
+        const marker = L.marker([city.latitude, city.longitude]);
+
+        marker.bindPopup(`
+            <div class="popup-title">${escapeHtml(city.name)}</div>
+            <div class="popup-subtitle">${escapeHtml(city.countryName || '-')}, ${escapeHtml(continentCodeToName(city.continentName))}</div>
+        `);
+
+        marker.on('mouseover', function() {
+            this.openPopup();
+        });
+
+        markersLayer.addLayer(marker);
+        bounds.push([city.latitude, city.longitude]);
+    });
+
+    if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 8 });
+    }
+}
 
 async function searchCities(page = 0) {
     const name = document.getElementById('name').value.trim();
@@ -67,6 +113,7 @@ async function searchCities(page = 0) {
         }
 
         renderResults(result.data.getCities);
+        addMarkers(result.data.getCities.content);
     } catch (error) {
         console.error('Fetch error:', error);
         showError('Failed to connect to the server');
@@ -80,47 +127,57 @@ function renderResults(data) {
     if (data.content.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="6" class="empty-state">
-                    <p>No cities found. Try adjusting your search criteria.</p>
+                <td colspan="3" class="empty-state">
+                    <p>No cities found</p>
                 </td>
             </tr>
         `;
         resultsInfo.textContent = 'No results';
-        renderPagination(data, 'pagination');
-        renderPagination(data, 'paginationBottom');
+        renderPagination(data);
         return;
     }
 
     const start = data.page * data.size + 1;
     const end = Math.min(start + data.content.length - 1, data.totalElements);
-    resultsInfo.textContent = `Showing ${start}-${end} of ${data.totalElements.toLocaleString()} results`;
+    resultsInfo.textContent = `${start}-${end} of ${data.totalElements.toLocaleString()}`;
 
     tbody.innerHTML = data.content.map(city => `
-        <tr>
+        <tr onclick="flyToCity(${city.latitude}, ${city.longitude}, '${escapeHtml(city.name)}')">
             <td><strong>${escapeHtml(city.name)}</strong></td>
             <td>${escapeHtml(city.countryName || '-')}</td>
             <td>${escapeHtml(continentCodeToName(city.continentName))}</td>
-            <td>${city.latitude.toFixed(4)}</td>
-            <td>${city.longitude.toFixed(4)}</td>
-            <td><span class="distance-badge distance-${Math.min(city.difference, 3)}">${city.difference}</span></td>
         </tr>
     `).join('');
 
-    renderPagination(data, 'pagination');
-    renderPagination(data, 'paginationBottom');
+    renderPagination(data);
 }
 
-function renderPagination(data, containerId) {
-    const container = document.getElementById(containerId);
+function flyToCity(lat, lng, name) {
+    map.flyTo([lat, lng], 10, { duration: 1 });
+
+    markersLayer.eachLayer(marker => {
+        const markerLatLng = marker.getLatLng();
+        if (Math.abs(markerLatLng.lat - lat) < 0.001 && Math.abs(markerLatLng.lng - lng) < 0.001) {
+            marker.openPopup();
+        }
+    });
+}
+
+function renderPagination(data) {
+    const container = document.getElementById('pagination');
     const buttons = [];
 
     buttons.push(`
-        <button ${data.hasPrevious ? '' : 'disabled'} onclick="searchCities(0)">First</button>
         <button ${data.hasPrevious ? '' : 'disabled'} onclick="searchCities(${data.page - 1})">Prev</button>
     `);
 
     const startPage = Math.max(0, data.page - 2);
     const endPage = Math.min(data.totalPages - 1, data.page + 2);
+
+    if (startPage > 0) {
+        buttons.push(`<button onclick="searchCities(0)">1</button>`);
+        if (startPage > 1) buttons.push(`<span style="color:#666">...</span>`);
+    }
 
     for (let i = startPage; i <= endPage; i++) {
         buttons.push(`
@@ -128,9 +185,13 @@ function renderPagination(data, containerId) {
         `);
     }
 
+    if (endPage < data.totalPages - 1) {
+        if (endPage < data.totalPages - 2) buttons.push(`<span style="color:#666">...</span>`);
+        buttons.push(`<button onclick="searchCities(${data.totalPages - 1})">${data.totalPages}</button>`);
+    }
+
     buttons.push(`
         <button ${data.hasNext ? '' : 'disabled'} onclick="searchCities(${data.page + 1})">Next</button>
-        <button ${data.hasNext ? '' : 'disabled'} onclick="searchCities(${data.totalPages - 1})">Last</button>
     `);
 
     container.innerHTML = buttons.join('');
@@ -140,14 +201,14 @@ function showError(message) {
     const tbody = document.getElementById('resultsBody');
     tbody.innerHTML = `
         <tr>
-            <td colspan="6" class="empty-state">
+            <td colspan="3" class="empty-state">
                 <p style="color: #ff5757;">${escapeHtml(message)}</p>
             </td>
         </tr>
     `;
     document.getElementById('resultsInfo').textContent = '';
     document.getElementById('pagination').innerHTML = '';
-    document.getElementById('paginationBottom').innerHTML = '';
+    clearMarkers();
 }
 
 function escapeHtml(text) {
@@ -163,9 +224,9 @@ function continentCodeToName(code) {
         'AN': 'Antarctica',
         'AS': 'Asia',
         'EU': 'Europe',
-        'NA': 'North America',
+        'NA': 'N. America',
         'OC': 'Oceania',
-        'SA': 'South America'
+        'SA': 'S. America'
     };
     return continents[code] || code || '-';
 }
@@ -178,4 +239,5 @@ document.querySelectorAll('#name, #startsWith, #endsWith').forEach(input => {
     });
 });
 
+initMap();
 searchCities(0);
