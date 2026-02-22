@@ -1,0 +1,31 @@
+type Query {
+    getCities(filter: CityFilterInput): CityPage!
+}
+
+input CityFilterInput {
+    ids: [ID!]
+    name: String
+    maxLevenshteinDistance: Int
+    page: Int
+    size: Int
+}
+
+type CityPage {
+    content: [City!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+    hasNext: Boolean!
+    hasPrevious: Boolean!
+}
+
+type City {
+    id: ID!
+    name: String!
+    latitude: Float!
+    longitude: Float!
+    countryName: String!
+    continentName: String!
+    difference: Int!
+}

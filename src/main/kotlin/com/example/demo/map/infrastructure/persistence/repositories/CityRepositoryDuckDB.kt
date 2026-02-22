@@ -28,9 +28,9 @@ class CityRepositoryDuckDB(
         if (hasNameFilter) {
             conditions.add(
                 DSL.condition(
-                    "levenshtein(name_norm, ?) <= ?",
-                    normalizedSearch,
-                    filter.maxLevenshteinDistance,
+                    "levenshtein(name_norm, {0}) <= {1}",
+                    DSL.inline(normalizedSearch),
+                    DSL.inline(filter.maxLevenshteinDistance),
                 ),
             )
         }
@@ -53,7 +53,7 @@ class CityRepositoryDuckDB(
                 DSL.field("longitude"),
                 DSL.field("countrycode"),
                 if (hasNameFilter) {
-                    DSL.field("levenshtein(name_norm, ?)", Int::class.java, normalizedSearch).`as`("distance")
+                    DSL.field("levenshtein(name_norm, {0})", Int::class.java, DSL.inline(normalizedSearch)).`as`("distance")
                 } else {
                     DSL.inline(0).`as`("distance")
                 },
@@ -66,12 +66,11 @@ class CityRepositoryDuckDB(
                 .where(whereCondition)
                 .orderBy(
                     if (hasNameFilter) {
-                        listOf(DSL.field("distance").asc(), DSL.field("population").desc())
+                        listOf(DSL.field("distance").asc(), DSL.field("name").asc())
                     } else {
-                        listOf(DSL.field("population").desc())
+                        listOf(DSL.field("name").asc())
                     },
-                )
-                .limit(filter.size)
+                ).limit(filter.size)
                 .offset(filter.page * filter.size)
 
         val cities =
@@ -95,4 +94,3 @@ class CityRepositoryDuckDB(
         )
     }
 }
-
