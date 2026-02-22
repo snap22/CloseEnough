@@ -87,3 +87,4 @@ http-client.private.env.json
 
 target/
 data/
+*.duckdb*
