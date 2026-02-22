@@ -17,7 +17,6 @@ import org.springframework.stereotype.Repository
 class CityRepositoryDuckDB(
     private val dsl: DSLContext,
 ) : CityRepository {
-
     companion object {
         private val GEONAME = DSL.table("geoname")
         private val GEONAMEID = DSL.field("geonameid", SQLDataType.BIGINT)
@@ -26,6 +25,8 @@ class CityRepositoryDuckDB(
         private val LATITUDE = DSL.field("latitude", SQLDataType.DOUBLE)
         private val LONGITUDE = DSL.field("longitude", SQLDataType.DOUBLE)
         private val COUNTRYCODE = DSL.field("countrycode", SQLDataType.VARCHAR)
+        private val COUNTRYNAME = DSL.field("countryname", SQLDataType.VARCHAR)
+        private val CONTINENTCODE = DSL.field("continentcode", SQLDataType.VARCHAR)
         private val POPULATION = DSL.field("population", SQLDataType.BIGINT)
     }
 
@@ -59,12 +60,13 @@ class CityRepositoryDuckDB(
         }
 
         if (hasNameFilter) {
-            val levenshteinExpr = DSL.field(
-                "levenshtein({0}, {1})",
-                SQLDataType.INTEGER,
-                NAME_NORM,
-                DSL.inline(normalizedSearch),
-            )
+            val levenshteinExpr =
+                DSL.field(
+                    "levenshtein({0}, {1})",
+                    SQLDataType.INTEGER,
+                    NAME_NORM,
+                    DSL.inline(normalizedSearch),
+                )
             condition = condition.and(levenshteinExpr.le(DSL.inline(filter.maxLevenshteinDistance)))
         }
 
@@ -81,28 +83,30 @@ class CityRepositoryDuckDB(
         return condition
     }
 
-    private fun buildDistanceField(normalizedSearch: String?, hasNameFilter: Boolean): Field<Int> {
-        return if (hasNameFilter) {
-            DSL.field(
-                "levenshtein({0}, {1})",
-                SQLDataType.INTEGER,
-                NAME_NORM,
-                DSL.inline(normalizedSearch),
-            ).`as`("distance")
+    private fun buildDistanceField(
+        normalizedSearch: String?,
+        hasNameFilter: Boolean,
+    ): Field<Int> =
+        if (hasNameFilter) {
+            DSL
+                .field(
+                    "levenshtein({0}, {1})",
+                    SQLDataType.INTEGER,
+                    NAME_NORM,
+                    DSL.inline(normalizedSearch),
+                ).`as`("distance")
         } else {
             DSL.inline(0).`as`("distance")
         }
-    }
 
-    private fun countTotal(conditions: Condition): Long {
-        return dsl
+    private fun countTotal(conditions: Condition): Long =
+        dsl
             .selectCount()
             .from(GEONAME)
             .where(conditions)
             .fetchSingle()
             .value1()
             .toLong()
-    }
 
     private fun fetchCities(
         conditions: Condition,
@@ -110,14 +114,15 @@ class CityRepositoryDuckDB(
         hasNameFilter: Boolean,
         filter: CityFilter,
     ): List<City> {
-        val orderFields = if (hasNameFilter) {
-            listOf(DSL.field("distance").asc(), POPULATION.desc())
-        } else {
-            listOf(POPULATION.desc())
-        }
+        val orderFields =
+            if (hasNameFilter) {
+                listOf(DSL.field("distance").asc(), POPULATION.desc())
+            } else {
+                listOf(POPULATION.desc())
+            }
 
         return dsl
-            .select(GEONAMEID, NAME, LATITUDE, LONGITUDE, COUNTRYCODE, distanceField)
+            .select(GEONAMEID, NAME, LATITUDE, LONGITUDE, COUNTRYNAME, CONTINENTCODE, distanceField)
             .from(GEONAME)
             .where(conditions)
             .orderBy(orderFields)
@@ -130,8 +135,8 @@ class CityRepositoryDuckDB(
                     name = record.get(NAME),
                     latitude = record.get(LATITUDE),
                     longitude = record.get(LONGITUDE),
-                    countryName = record.get(COUNTRYCODE) ?: "",
-                    continentName = "",
+                    countryName = record.get(COUNTRYNAME) ?: "",
+                    continentName = record.get(CONTINENTCODE) ?: "",
                     difference = record.get("distance", Int::class.java) ?: 0,
                 )
             }
