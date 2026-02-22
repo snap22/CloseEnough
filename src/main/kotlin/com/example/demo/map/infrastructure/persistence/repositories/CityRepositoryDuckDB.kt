@@ -68,6 +68,16 @@ class CityRepositoryDuckDB(
             condition = condition.and(levenshteinExpr.le(DSL.inline(filter.maxLevenshteinDistance)))
         }
 
+        if (!filter.startsWith.isNullOrBlank()) {
+            val normalized = filter.startsWith.lowercase().replace(Regex("[^a-z0-9]+"), "")
+            condition = condition.and(NAME_NORM.startsWith(DSL.inline(normalized)))
+        }
+
+        if (!filter.endsWith.isNullOrBlank()) {
+            val normalized = filter.endsWith.lowercase().replace(Regex("[^a-z0-9]+"), "")
+            condition = condition.and(NAME_NORM.endsWith(DSL.inline(normalized)))
+        }
+
         return condition
     }
 

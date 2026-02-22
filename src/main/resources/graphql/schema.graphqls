@@ -5,6 +5,8 @@ type Query {
 input CityFilterInput {
     ids: [ID!]
     name: String
+    startsWith: String
+    endsWith: String
     maxLevenshteinDistance: Int
     page: Int
     size: Int

@@ -18,6 +18,8 @@ class CityGraphQLController(
         val domainFilter = CityFilter(
             ids = filter?.ids?.map { CityId(it.toLong()) }?.toSet(),
             name = filter?.name,
+            startsWith = filter?.startsWith,
+            endsWith = filter?.endsWith,
             maxLevenshteinDistance = filter?.maxLevenshteinDistance ?: 3,
             page = filter?.page ?: 0,
             size = filter?.size ?: 20,
@@ -40,6 +42,8 @@ class CityGraphQLController(
 data class CityFilterInput(
     val ids: List<String>? = null,
     val name: String? = null,
+    val startsWith: String? = null,
+    val endsWith: String? = null,
     val maxLevenshteinDistance: Int? = null,
     val page: Int? = null,
     val size: Int? = null,
