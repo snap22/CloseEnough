@@ -6,6 +6,8 @@ async function searchCities(page = 0) {
     const name = document.getElementById('name').value.trim();
     const startsWith = document.getElementById('startsWith').value.trim();
     const endsWith = document.getElementById('endsWith').value.trim();
+    const continentsSelect = document.getElementById('continents');
+    const continents = Array.from(continentsSelect.selectedOptions).map(opt => opt.value);
     const maxDistance = parseInt(document.getElementById('maxDistance').value) || 3;
     const pageSize = parseInt(document.getElementById('pageSize').value) || 20;
 
@@ -20,6 +22,7 @@ async function searchCities(page = 0) {
     if (name) filter.name = name;
     if (startsWith) filter.startsWith = startsWith;
     if (endsWith) filter.endsWith = endsWith;
+    if (continents.length > 0) filter.continents = continents;
 
     const query = `
         query GetCities($filter: CityFilterInput) {

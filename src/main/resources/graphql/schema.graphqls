@@ -7,6 +7,7 @@ input CityFilterInput {
     name: String
     startsWith: String
     endsWith: String
+    continents: [String!]
     maxLevenshteinDistance: Int
     page: Int
     size: Int

@@ -91,6 +91,21 @@ header h1 {
     box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1);
 }
 
+.input-group select[multiple] {
+    min-height: 120px;
+}
+
+.input-group select[multiple] option {
+    padding: 0.5rem;
+    margin: 2px 0;
+    border-radius: 4px;
+}
+
+.input-group select[multiple] option:checked {
+    background: linear-gradient(90deg, #00d9ff, #00ff88);
+    color: #1a1a2e;
+}
+
 .input-group input::placeholder {
     color: #666;
 }

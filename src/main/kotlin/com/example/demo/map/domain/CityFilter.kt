@@ -5,6 +5,7 @@ data class CityFilter(
     val name: String? = null,
     val startsWith: String? = null,
     val endsWith: String? = null,
+    val continents: Set<String>? = null,
     val maxLevenshteinDistance: Int = 3,
     val page: Int = 0,
     val size: Int = 20,

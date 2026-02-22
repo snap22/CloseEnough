@@ -80,6 +80,10 @@ class CityRepositoryDuckDB(
             condition = condition.and(NAME_NORM.endsWith(DSL.inline(normalized)))
         }
 
+        if (!filter.continents.isNullOrEmpty()) {
+            condition = condition.and(CONTINENTCODE.`in`(filter.continents.map { DSL.inline(it) }))
+        }
+
         return condition
     }
 
